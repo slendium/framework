@@ -1,6 +1,6 @@
 <?php
 
-namespace Slendium\FrameworkTests\Resource\HandlerTest;
+namespace Slendium\FrameworkTests\Common\FakeModule\Resources\params;
 
 use Slendium\Http\Response;
 
@@ -15,7 +15,7 @@ use Slendium\Framework\Resource\Method\ResponseFactory;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-class body_then_query_argument implements Resource {
+final class body_over_query_param implements Resource {
 
 	#[Content\Text]
 	public function post(#[FromBody, FromQuery] string $input): Response {

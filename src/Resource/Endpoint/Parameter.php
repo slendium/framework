@@ -125,7 +125,7 @@ final class Parameter {
 	}
 
 	private function coerceSpecificType(Argument $argument, string $type): Argument|ArgumentException {
-		$argument->value = match($type) {
+		$newValue = match($type) {
 			'bool' => ArgumentCasts::toBool($argument->value),
 			'int' => ArgumentCasts::toInt($argument->value),
 			'float' => ArgumentCasts::toFloat($argument->value),
@@ -134,9 +134,12 @@ final class Parameter {
 			default => throw ResourceException::forUnsupportedType($this->name, $type)
 		};
 
-		return $argument->value === null
-			? ArgumentException::forInvalidType($type)
-			: $argument;
+		if ($newValue !== null) {
+			$argument->value = $newValue;
+			return $argument;
+		}
+
+		return ArgumentException::forInvalidType($type);
 	}
 
 	/** @return iterable<ValidationException> */

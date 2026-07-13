@@ -1,6 +1,6 @@
 <?php
 
-namespace Slendium\FrameworkTests\Resource\HandlerTest;
+namespace Slendium\FrameworkTests\Common\FakeModule\Resources\params;
 
 use Slendium\Http\Response;
 
@@ -13,11 +13,11 @@ use Slendium\Framework\Resource\Method\ResponseFactory;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-class required_argument implements Resource {
+final class union_param implements Resource {
 
 	#[Content\Text]
-	public function get(string $reflected): Response {
-		return ResponseFactory::reflect(__METHOD__)->setBody($reflected);
+	public function get(bool|int $input): Response {
+		return ResponseFactory::reflect(__METHOD__)->setBody(\get_debug_type($input));
 	}
 
 }

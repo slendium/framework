@@ -1,11 +1,11 @@
 <?php
 
-namespace Slendium\FrameworkTests\Resource\HandlerTest;
+namespace Slendium\FrameworkTests\Common\FakeModule\Resources\params;
 
 use Slendium\Http\Response;
 
 use Slendium\Framework\Resource;
-use Slendium\Framework\Resource\Arguments\NonEmpty;
+use Slendium\Framework\Resource\Arguments\FromBody;
 use Slendium\Framework\Resource\Method\Content;
 use Slendium\Framework\Resource\Method\ResponseFactory;
 
@@ -14,10 +14,10 @@ use Slendium\Framework\Resource\Method\ResponseFactory;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-class non_empty_string_query_argument implements Resource {
+final class required_body_param implements Resource {
 
 	#[Content\Text]
-	public function get(#[NonEmpty] string $input): Response {
+	public function post(#[FromBody] string $input): Response {
 		return ResponseFactory::reflect(__METHOD__)->setBody($input);
 	}
 
