@@ -9,7 +9,6 @@ use Slendium\Http\Networked;
 use Slendium\Http\Request;
 use Slendium\Http\Response;
 
-use Slendium\Framework\Base\Application\ReadOnlyDependency;
 use Slendium\Framework\Module;
 use Slendium\Framework\Resource;
 use Slendium\Framework\Resource\Endpoint;
@@ -55,7 +54,7 @@ final class RequestHandler {
 			throw new \Exception('Not implemented');
 		}
 
-		$resource = $this->assembler->assemble(new ReadOnlyDependency(self::class, [ $resourceClass ]));
+		$resource = $this->assembler->assemble(new Dependency(self::class, [ $resourceClass ]));
 		/** @var Resource $resource */
 		$method = Endpoint::fromInstance($resource)->methods[\strtolower($method->value)];
 		return $method !== null

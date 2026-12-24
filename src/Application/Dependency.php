@@ -9,26 +9,31 @@ use ReflectionAttribute;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-interface Dependency {
+final readonly class Dependency {
 
-	/**
-	 * The client that requires the dependency to be resolved.
-	 * @since 1.0
-	 * @var class-string
-	 */
-	public string $client { get; }
+	/** @since 1.0 */
+	public function __construct(
 
-	/**
-	 * Type constraints that all must apply to the created service.
-	 * @since 1.0
-	 * @var non-empty-list<class-string>
-	 */
-	public array $constraints { get; }
+		/**
+		 * The client that requires the dependency to be resolved.
+		 * @since 1.0
+		 * @var class-string
+		 */
+		public string $client,
 
-	/**
-	 * @since 1.0
-	 * @var list<ReflectionAttribute<object>>
-	 */
-	public array $attributes { get; }
+		/**
+		 * Type constraints that all must apply to the created service.
+		 * @since 1.0
+		 * @var non-empty-list<class-string>
+		 */
+		public array $constraints,
+
+		/**
+		 * @since 1.0
+		 * @var list<ReflectionAttribute<object>>
+		 */
+		public array $attributes = [ ],
+
+	) { }
 
 }
