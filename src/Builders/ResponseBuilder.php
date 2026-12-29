@@ -19,6 +19,7 @@ interface ResponseBuilder extends Response {
 	#[Override]
 	public FieldSet $headers { get; set; }
 
+	/** @var iterable<string> */
 	#[Override]
 	public iterable $body { get; set; }
 

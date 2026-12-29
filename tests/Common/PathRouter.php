@@ -38,7 +38,7 @@ class PathRouter implements RequestRouter, ActionRewriter {
 			? \substr($uri['path'], 1)
 			: $uri['path'];
 
-		$parts = \mb_split('/', $path); /** @var list<string> $parts */
+		$parts = \explode('/', $path); /** @var list<string> $parts */
 		$validParts = [ ];
 		foreach ($parts as $part) {
 			if ($part === '') {

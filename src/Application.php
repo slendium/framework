@@ -60,7 +60,6 @@ final class Application {
 
 	private static function initializeEnvironment(): void {
 		\mb_internal_encoding('UTF-8');
-		\mb_regex_encoding('UTF-8');
 		\mb_http_output('UTF-8');
 	}
 

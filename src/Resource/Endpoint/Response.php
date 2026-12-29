@@ -47,6 +47,7 @@ final class Response {
 		}
 	}
 
+	/** @internal */
 	public function __construct(private readonly ReflectionFunctionAbstract $reflector) { }
 
 	/** @return iterable<ResponseModifier> */
@@ -60,7 +61,7 @@ final class Response {
 			yield $modifier;
 		}
 
-		if (!$hasStatus || $iterations < 1) {
+		if (!$hasStatus) {
 			yield new Resource\Method\Status\Ok;
 		}
 	}

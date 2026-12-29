@@ -74,7 +74,7 @@ class PathInfoRouter implements RequestRouter, ActionRewriter {
 			? \substr($pathInfo, 1)
 			: $pathInfo;
 
-		$parts = \mb_split('\/', $identifier);
+		$parts = \explode('/', $identifier);
 		/** @var list<string> $parts */
 
 		$validParts = [ ];
