@@ -1,6 +1,6 @@
 <?php
 
-namespace Slendium\FrameworkTests\Base\Application\InternalAssemblerTest;
+namespace Slendium\FrameworkTests\Unit\Application\InternalAssemblerTest;
 
 /**
  * @internal

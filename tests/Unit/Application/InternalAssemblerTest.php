@@ -1,14 +1,14 @@
 <?php
 
-namespace Slendium\FrameworkTests\Base\Application;
+namespace Slendium\FrameworkTests\Unit\Application;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Framework\Application\AssemblerException;
 use Slendium\Framework\Application\Dependency;
-use Slendium\Framework\Base\Application\InternalAssembler;
-use Slendium\Framework\Base\Application\SingletonResolver;
+use Slendium\Framework\Application\DependencyResolvers\SingletonResolver;
+use Slendium\Framework\Application\InternalAssembler;
 
 /**
  * @internal

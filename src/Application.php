@@ -8,9 +8,7 @@ use Slendium\Http\Networked;
 use Slendium\Http\Request;
 use Slendium\Http\Response;
 
-use Slendium\Framework\Base\Application\InternalAssembler;
-use Slendium\Framework\Base\Application\ReadOnlyDependency;
-use Slendium\Framework\Base\Application\SingletonResolver;
+use Slendium\Framework\Application\DependencyResolvers\SingletonResolver;
 
 /**
  * The main entry-point of an application.
@@ -52,7 +50,7 @@ final class Application {
 	}
 
 	private function createAssembler(): Application\Assembler {
-		return new InternalAssembler([
+		return new Application\InternalAssembler([
 			new SingletonResolver($this->configs, [ Application\Configs::class ]),
 			new SingletonResolver($this->configs->router, [ Application\RequestRouter::class, Application\ActionRewriter::class ])
 		]);

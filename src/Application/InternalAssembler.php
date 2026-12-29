@@ -1,6 +1,6 @@
 <?php
 
-namespace Slendium\Framework\Base\Application;
+namespace Slendium\Framework\Application;
 
 use Exception;
 use LogicException;
@@ -12,11 +12,6 @@ use ReflectionParameter;
 use ReflectionType;
 use ReflectionUnionType;
 use RuntimeException;
-
-use Slendium\Framework\Application\Assembler;
-use Slendium\Framework\Application\AssemblerException;
-use Slendium\Framework\Application\Dependency;
-use Slendium\Framework\Application\DependencyResolver;
 
 /**
  * @internal

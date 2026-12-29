@@ -1,6 +1,6 @@
 <?php
 
-namespace Slendium\Framework\Base\Application;
+namespace Slendium\Framework\Application\DependencyResolvers;
 
 use Override;
 
