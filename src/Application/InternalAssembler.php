@@ -13,6 +13,8 @@ use ReflectionType;
 use ReflectionUnionType;
 use RuntimeException;
 
+use Slendium\Framework\Common\ReflectedAttributes;
+
 /**
  * @internal
  * @author C. Fahner
@@ -128,7 +130,7 @@ final class InternalAssembler implements Assembler {
 			$names[] = $name;
 		}
 
-		return $this->assemble(new Dependency($client, $names, $param->getAttributes()));
+		return $this->assemble(new Dependency($client, $names, new ReflectedAttributes($param)));
 	}
 
 	/**

@@ -2,7 +2,9 @@
 
 namespace Slendium\Framework\Application;
 
-use ReflectionAttribute;
+use Override;
+
+use Slendium\Framework\Common\Attributes;
 
 /**
  * @since 1.0
@@ -10,6 +12,9 @@ use ReflectionAttribute;
  * @copyright Slendium 2026
  */
 final readonly class Dependency {
+
+	/** @since 1.0 */
+	public Attributes $attributes;
 
 	/** @since 1.0 */
 	public function __construct(
@@ -28,12 +33,26 @@ final readonly class Dependency {
 		 */
 		public array $constraints,
 
-		/**
-		 * @since 1.0
-		 * @var list<ReflectionAttribute<object>>
-		 */
-		public array $attributes = [ ],
+		?Attributes $attributes = null,
 
-	) { }
+	) {
+		$this->attributes = $attributes ?? self::newEmptyAttributes();
+	}
+
+	private static function newEmptyAttributes(): Attributes {
+		return new class implements Attributes {
+
+			#[Override]
+			public function getByInstanceOf(string $class): iterable {
+				return [ ];
+			}
+
+			#[Override]
+			public function getByClassName(string $class): iterable {
+				return [ ];
+			}
+
+		};
+	}
 
 }

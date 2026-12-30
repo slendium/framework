@@ -3,12 +3,15 @@
 namespace Slendium\FrameworkTests\Unit\Application;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Framework\Application\AssemblerException;
 use Slendium\Framework\Application\Dependency;
 use Slendium\Framework\Application\DependencyResolvers\SingletonResolver;
 use Slendium\Framework\Application\InternalAssembler;
+use Slendium\FrameworkTests\Common\FakeAttribute;
+use Slendium\FrameworkTests\Common\MockDependencyResolver;
 
 /**
  * @internal
@@ -26,8 +29,8 @@ final class InternalAssemblerTest extends TestCase {
 		yield [ new Dependency(self::class, [ InternalAssemblerTest\RecursiveDependencyClass::class ]) ];
 	}
 
-	#[DataProvider('genericAssembleCases')]
-	public function test_assemble_shouldReturnObject_whenInvokedWithGenericDependency(Dependency $dependency): void {
+	#[Test, DataProvider('genericAssembleCases')]
+	public function assemble_shouldReturnObject_whenInvokedWithGenericDependency(Dependency $dependency): void {
 		$sut = new InternalAssembler([ ]);
 
 		$result = $sut->assemble($dependency);
@@ -48,8 +51,8 @@ final class InternalAssemblerTest extends TestCase {
 		yield [ new Dependency(self::class, [ InternalAssemblerTest\AbstractClass::class, InternalAssemblerTest\EmptyInterface::class ]) ];
 	}
 
-	#[DataProvider('assembleThrowCases')]
-	public function test_assemble_shouldThrow_whenInvokedWithInvalidDependency(Dependency $dependency): void {
+	#[Test, DataProvider('assembleThrowCases')]
+	public function assemble_shouldThrow_whenInvokedWithInvalidDependency(Dependency $dependency): void {
 		// Arrange
 		$sut = new InternalAssembler([ ]);
 
@@ -60,7 +63,8 @@ final class InternalAssemblerTest extends TestCase {
 		$result = $sut->assemble($dependency);
 	}
 
-	public function test_assemble_shouldReturnObject_whenInvokedWithUnionDependencyWhereTheFirstTypeFailsButTheSecondSucceeds(): void {
+	#[Test]
+	public function assemble_shouldReturnObject_whenInvokedWithUnionDependencyWhereTheFirstTypeFailsButTheSecondSucceeds(): void {
 		$dependency = new Dependency(self::class, [ InternalAssemblerTest\UnionDependencyClass::class ]);
 		$sut = new InternalAssembler([ ]);
 
@@ -70,7 +74,8 @@ final class InternalAssemblerTest extends TestCase {
 		$this->assertInstanceOf(InternalAssemblerTest\ConstructorlessClass::class, $result->parameter);
 	}
 
-	public function test_assemble_shouldReturnObject_whenInvokedWithIntersectionDependencyThatResolvesToSingleton(): void {
+	#[Test]
+	public function assemble_shouldReturnObject_whenInvokedWithIntersectionDependencyThatResolvesToSingleton(): void {
 		$intersection = [ InternalAssemblerTest\EmptyInterface::class, InternalAssemblerTest\AbstractClass::class ];
 		$dependency = new Dependency(self::class, $intersection);
 		$resolver = new SingletonResolver(new InternalAssemblerTest\EmptyInterfaceImpl, $intersection);
@@ -82,7 +87,8 @@ final class InternalAssemblerTest extends TestCase {
 		$this->assertInstanceOf(InternalAssemblerTest\AbstractClass::class, $result);
 	}
 
-	public function test_assemble_shouldReturnObject_whenInvokedWithSingleTypeOfIntersectionSingletonResolver(): void {
+	#[Test]
+	public function assemble_shouldReturnObject_whenInvokedWithSingleTypeOfIntersectionSingletonResolver(): void {
 		$intersection = [ InternalAssemblerTest\EmptyInterface::class, InternalAssemblerTest\AbstractClass::class ];
 		$resolver = new SingletonResolver(new InternalAssemblerTest\EmptyInterfaceImpl, $intersection);
 		$dependencies = [
@@ -98,18 +104,52 @@ final class InternalAssemblerTest extends TestCase {
 	}
 
 	/** Ensure the dependency tree is lazily instantiated, only instantiating the parts actually used. */
-	public function test_assemble_shouldThrow_whenInvokedWithRecursiveDependencyButOnlyAfterRecursivePropertyIsAccessed(): void {
+	#[Test]
+	public function assemble_shouldThrow_whenInvokedWithRecursiveDependencyButOnlyAfterRecursivePropertyIsAccessed(): void {
 		// Arrange
 		$dependency = new Dependency(self::class, [ InternalAssemblerTest\RecursiveDependencyClass::class ]);
-		$assembler = new InternalAssembler([ ]);
-		$sut = $assembler->assemble($dependency);
+		$sut = new InternalAssembler([ ]);
+		$assembledObject = $sut->assemble($dependency);
+		$this->assertInstanceOf(InternalAssemblerTest\RecursiveDependencyClass::class, $assembledObject);
 
 		// Assert
 		$this->expectException(AssemblerException::class);
 
 		// Act
-		/** @var InternalAssemblerTest\RecursiveDependencyClass $sut */
-		$_ = $sut->parent;
+		$_ = $assembledObject->parent;
+	}
+
+	#[Test]
+	public function assemble_shouldProvideAttributes_whenDependencyHasAttributes(): void {
+		// Arrange
+		$dependencyClass = InternalAssemblerTest\DependencyWithAttributes::DEPENDENCY_TYPE;
+		$capturedDependency = null;
+		$resolve = function($_, Dependency $dependency) use (&$capturedDependency, $dependencyClass) {
+			$capturedDependency = $dependency;
+			return new $dependencyClass;
+		};
+		$sut = new InternalAssembler([
+			new MockDependencyResolver([ $dependencyClass ], $resolve)
+		]);
+
+		// Act
+		$result = $sut->assemble(new Dependency(self::class, [ InternalAssemblerTest\DependencyWithAttributes::class ]));
+		$this->assertInstanceOf(InternalAssemblerTest\DependencyWithAttributes::class, $result);
+		$_ = $result->dependency;
+
+		// Assert
+		$this->assertNotNull($capturedDependency);
+		$resultByName = $capturedDependency->attributes->getByClassName(FakeAttribute::class)
+			|> \iterator_to_array(?, preserve_keys: false)
+			|> \array_map(fn($attr) => \get_class($attr), ?);
+		$this->assertSame(1, \count($resultByName));
+		$this->assertSame(FakeAttribute::class, $resultByName[0]);
+		$resultByInstanceOf = $capturedDependency->attributes->getByInstanceOf(FakeAttribute::class)
+			|> \iterator_to_array(?, preserve_keys: false);
+		$this->assertSame(2, \count($resultByInstanceOf));
+		foreach ($resultByInstanceOf as $instance) {
+			$this->assertInstanceOf(FakeAttribute::class, $instance);
+		}
 	}
 
 }
