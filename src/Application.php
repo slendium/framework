@@ -52,7 +52,8 @@ final class Application {
 	private function createAssembler(): Application\Assembler {
 		return new Application\InternalAssembler([
 			new SingletonResolver($this->configs, [ Application\Configs::class ]),
-			new SingletonResolver($this->configs->router, [ Application\RequestRouter::class, Application\ActionRewriter::class ])
+			new SingletonResolver($this->configs->router, [ Application\RequestRouter::class, Application\ActionRewriter::class ]),
+			...$this->configs->services,
 		]);
 	}
 

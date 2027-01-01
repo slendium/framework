@@ -14,11 +14,13 @@ use Slendium\Framework\Application;
  */
 final class ApplicationFixtures {
 
-	public static function Base(): Application {
-		return Application::createTestApp(new Application\Configs(
-			modules: [ 'fake' => new FakeModule\FakeModule ],
-			router: new PathRouter,
-		));
+	public static function Base(mixed ...$additionalConfigs): Application {
+		$configs = [
+			'modules' => [ 'fake' => new FakeModule\FakeModule ],
+			'router' => new PathRouter,
+			...$additionalConfigs
+		];
+		return Application::createTestApp(new Application\Configs(...$configs));
 	}
 
 	public static function DebugBase(): Application {

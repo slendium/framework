@@ -16,7 +16,7 @@ use Slendium\Framework\Module;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-final readonly class Configs {
+class Configs {
 
 	/** @since 1.0 */
 	public Configs\Modules $modules;
@@ -26,6 +26,12 @@ final readonly class Configs {
 
 	/** @since 1.0 */
 	public RequestRouter&ActionRewriter $router;
+
+	/**
+	 * @since 1.0
+	 * @var iterable<DependencyResolver>
+	 */
+	public iterable $services;
 
 	/**
 	 * @since 1.0
@@ -40,10 +46,13 @@ final readonly class Configs {
 
 		(RequestRouter&ActionRewriter)|null $router = null,
 
+		iterable $services = [ ],
+
 	) {
 		$this->modules = Configs\Modules::fromIterable($modules);
 		$this->debugMode = Configs\ExpiringMode::fromYmdString($debugUntil);
 		$this->router = $router ?? new PathInfoRouter;
+		$this->services = $services;
 	}
 
 }
